@@ -90,6 +90,24 @@ The backend is a Go plugin built with [Mage](https://magefile.org/).
 > Any change to `src/plugin.json` requires a **restart of the Grafana server** to
 > take effect.
 
+## Configuration schema
+
+The declarative data source configuration schema lives in [`pkg/schema/dsconfig.json`](pkg/schema/dsconfig.json) and is validated against `github.com/grafana/dsconfig/schema`.
+
+1. Whenever you add, rename, or remove a configuration setting in `pkg/schema/dsconfig.json` (or update examples in `pkg/schema/dsconfig_test.go`), regenerate the derived schema artifacts:
+
+   ```shell
+   go generate ./pkg/schema/...
+   ```
+
+2. Run the schema conformance tests to verify the schema, settings model, secure keys, and committed artifacts stay in sync:
+
+   ```shell
+   go test ./pkg/schema/...
+   ```
+
+3. Build the plugin (`npm run build`) to package the schema artifacts into `dist/schema/`.
+
 ## Local development environment
 
 `yarn server` starts a local Zipkin instance and a Grafana instance with the

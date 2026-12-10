@@ -1,0 +1,79 @@
+{
+  "examples": {
+    "basicAuthWithTLS": {
+      "summary": "Zipkin with HTTP Basic authentication and self-signed CA certificate",
+      "description": "Connects to a Zipkin server over HTTPS using Basic auth, a custom CA certificate, a 30-second timeout, and Trace to Logs linking.",
+      "value": {
+        "metadata": {
+          "name": "zipkin-prod"
+        },
+        "secure": {
+          "basicAuthPassword": {
+            "create": "your-password"
+          },
+          "tlsCACert": {
+            "create": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+          }
+        },
+        "spec": {
+          "basicAuth": true,
+          "basicAuthUser": "zipkin-reader",
+          "jsonData": {
+            "timeout": 30,
+            "tlsAuthWithCACert": true,
+            "tracesToLogsV2": {
+              "datasourceUid": "loki",
+              "filterBySpanID": false,
+              "filterByTraceID": true
+            }
+          },
+          "url": "https://zipkin.example.com:9411"
+        }
+      }
+    },
+    "mtls": {
+      "summary": "Zipkin with mutual TLS (mTLS) client authentication",
+      "description": "Connects to a Zipkin server over HTTPS using TLS client certificate authentication and server name verification.",
+      "value": {
+        "metadata": {
+          "name": "zipkin-mtls"
+        },
+        "secure": {
+          "tlsClientCert": {
+            "create": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+          },
+          "tlsClientKey": {
+            "create": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+          }
+        },
+        "spec": {
+          "jsonData": {
+            "serverName": "zipkin.example.com",
+            "tlsAuth": true
+          },
+          "url": "https://zipkin.example.com:9411"
+        }
+      }
+    },
+    "noAuth": {
+      "summary": "Basic Zipkin instance without authentication",
+      "description": "Connects to a local Zipkin server with Node Graph and Span Bar duration enabled.",
+      "value": {
+        "metadata": {
+          "name": "zipkin-local"
+        },
+        "spec": {
+          "jsonData": {
+            "nodeGraph": {
+              "enabled": true
+            },
+            "spanBar": {
+              "type": "Duration"
+            }
+          },
+          "url": "http://localhost:9411"
+        }
+      }
+    }
+  }
+}

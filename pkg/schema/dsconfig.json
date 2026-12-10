@@ -1,0 +1,223 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.14/dsconfig/schema.json",
+  "schemaVersion": "v1",
+  "pluginType": "zipkin",
+  "pluginName": "Zipkin",
+  "docURL": "https://grafana.com/docs/grafana/latest/datasources/zipkin/",
+  "baseFields": [
+    {
+      "from": "plugin_sdk_settings",
+      "exclude": ["plugin_sdk_settings.withCredentials", "plugin_sdk_settings.sigV4Auth"],
+      "patch": {
+        "plugin_sdk_settings.url": {
+          "description": "Complete HTTP or HTTPS URL of the Zipkin server (for example `http://localhost:9411`). Must include the `http://` or `https://` scheme.",
+          "placeholder": "http://localhost:9411"
+        },
+        "plugin_sdk_settings.timeout": {
+          "description": "HTTP request timeout in whole seconds (non-negative integer; defaults to 30 seconds when omitted, 0 disables the timeout)."
+        },
+        "plugin_sdk_settings.oauthPassThru": {
+          "description": "Forward the signed-in user's upstream OAuth identity (access token) to the data source. Stored in `jsonData`, but currently not forwarded by the Zipkin backend at runtime."
+        },
+        "plugin_sdk_settings.keepCookies": {
+          "description": "Cookie names to forward to the data source. Exposed in the UI and stored in `jsonData`, but currently not forwarded by the Zipkin backend at runtime."
+        }
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "plugin_sdk_settings.access",
+      "key": "access",
+      "label": "Access",
+      "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and always routes requests through the Grafana server.",
+      "valueType": "string",
+      "target": "root",
+      "defaultValue": "proxy",
+      "validations": [{ "type": "allowedValues", "values": ["proxy"] }]
+    },
+    {
+      "id": "virtual_authMethod",
+      "key": "authMethod",
+      "label": "Authentication method",
+      "description": "Choose an authentication method to access the Zipkin data source.",
+      "valueType": "string",
+      "kind": "virtual",
+      "role": "auth.discriminator",
+      "defaultValue": "NoAuth",
+      "validations": [
+        {
+          "type": "allowedValues",
+          "values": ["BasicAuth", "OAuthForward", "NoAuth"]
+        }
+      ],
+      "ui": {
+        "component": "select",
+        "options": [
+          { "label": "Basic authentication", "value": "BasicAuth" },
+          { "label": "Forward OAuth Identity", "value": "OAuthForward" },
+          { "label": "No Authentication", "value": "NoAuth" }
+        ]
+      },
+      "storage": {
+        "type": "computed",
+        "read": "plugin_sdk_settings.basicAuth == true ? 'BasicAuth' : (plugin_sdk_settings.oauthPassThru == true ? 'OAuthForward' : 'NoAuth')"
+      },
+      "effects": [
+        {
+          "when": "value == 'BasicAuth'",
+          "set": {
+            "plugin_sdk_settings.basicAuth": true,
+            "plugin_sdk_settings.oauthPassThru": false
+          }
+        },
+        {
+          "when": "value == 'OAuthForward'",
+          "set": {
+            "plugin_sdk_settings.basicAuth": false,
+            "plugin_sdk_settings.oauthPassThru": true
+          }
+        },
+        {
+          "when": "value == 'NoAuth'",
+          "set": {
+            "plugin_sdk_settings.basicAuth": false,
+            "plugin_sdk_settings.oauthPassThru": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "jsonData_enableSecureSocksProxy",
+      "key": "enableSecureSocksProxy",
+      "label": "Secure Socks Proxy",
+      "description": "Connect to Zipkin through the Grafana Private Data Source Connect (PDC) Secure Socks Proxy. Only shown in the UI when the Grafana instance has the proxy enabled.",
+      "valueType": "boolean",
+      "target": "jsonData",
+      "defaultValue": false,
+      "ui": { "component": "switch" }
+    },
+    {
+      "id": "jsonData_tracesToLogsV2",
+      "key": "tracesToLogsV2",
+      "label": "Trace to logs",
+      "description": "Frontend-only. Links a span to a logs data source. Object with optional keys: `datasourceUid` (string), `tags` (array of `{key, value?}` objects), `spanStartTimeShift` (string, e.g. `-1h`), `spanEndTimeShift` (string, e.g. `1h`), `filterByTraceID` (boolean), `filterBySpanID` (boolean), `customQuery` (boolean), and `query` (string).",
+      "valueType": "object",
+      "target": "jsonData",
+      "tags": ["frontend-only"]
+    },
+    {
+      "id": "jsonData_tracesToLogs",
+      "key": "tracesToLogs",
+      "label": "Trace to logs (legacy)",
+      "description": "Frontend-only deprecated legacy shape of `tracesToLogsV2` (migrated on read and cleared when `tracesToLogsV2` is saved). Do not use for new data sources; configure `tracesToLogsV2` instead.",
+      "valueType": "object",
+      "target": "jsonData",
+      "tags": ["frontend-only", "legacy"]
+    },
+    {
+      "id": "jsonData_tracesToMetrics",
+      "key": "tracesToMetrics",
+      "label": "Trace to metrics",
+      "description": "Frontend-only. Links a span to a metrics data source. Object with keys: `datasourceUid` (string), `tags` (array of `{key, value}` objects), `queries` (array of `{name?, query?}` objects), `spanStartTimeShift` (string), and `spanEndTimeShift` (string).",
+      "valueType": "object",
+      "target": "jsonData",
+      "tags": ["frontend-only"]
+    },
+    {
+      "id": "jsonData_nodeGraph",
+      "key": "nodeGraph",
+      "label": "Node graph",
+      "description": "Frontend-only. Enables the Node Graph visualization above the trace view. Object with key `enabled` (boolean, default `false`).",
+      "valueType": "object",
+      "target": "jsonData",
+      "tags": ["frontend-only"]
+    },
+    {
+      "id": "jsonData_spanBar",
+      "key": "spanBar",
+      "label": "Span bar",
+      "description": "Frontend-only. Configures extra information displayed on span bar rows. Object with optional keys `type` (`None`, `Duration`, or `Tag`; default `Duration`) and `tag` (string tag key to display when `type` is `Tag`).",
+      "valueType": "object",
+      "target": "jsonData",
+      "tags": ["frontend-only"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "connection",
+      "title": "Connection",
+      "order": 1,
+      "fieldRefs": ["plugin_sdk_settings.url"]
+    },
+    {
+      "id": "authentication",
+      "title": "Authentication",
+      "order": 2,
+      "fieldRefs": [
+        "virtual_authMethod",
+        "plugin_sdk_settings.basicAuth",
+        "plugin_sdk_settings.basicAuthUser",
+        "plugin_sdk_settings.basicAuthPassword",
+        "plugin_sdk_settings.oauthPassThru"
+      ]
+    },
+    {
+      "id": "tls-settings",
+      "title": "TLS settings",
+      "order": 3,
+      "optional": true,
+      "fieldRefs": [
+        "plugin_sdk_settings.tlsAuthWithCACert",
+        "plugin_sdk_settings.tlsCACert",
+        "plugin_sdk_settings.tlsAuth",
+        "plugin_sdk_settings.serverName",
+        "plugin_sdk_settings.tlsClientCert",
+        "plugin_sdk_settings.tlsClientKey",
+        "plugin_sdk_settings.tlsSkipVerify"
+      ]
+    },
+    {
+      "id": "trace-to-logs",
+      "title": "Trace to logs",
+      "order": 4,
+      "optional": true,
+      "fieldRefs": ["jsonData_tracesToLogsV2", "jsonData_tracesToLogs"]
+    },
+    {
+      "id": "trace-to-metrics",
+      "title": "Trace to metrics",
+      "order": 5,
+      "optional": true,
+      "fieldRefs": ["jsonData_tracesToMetrics"]
+    },
+    {
+      "id": "additional-settings",
+      "title": "Additional settings",
+      "description": "Optional settings for more control over the data source.",
+      "order": 6,
+      "optional": true,
+      "fieldRefs": [
+        "plugin_sdk_settings.keepCookies",
+        "plugin_sdk_settings.timeout",
+        "plugin_sdk_settings.httpHeaders",
+        "jsonData_enableSecureSocksProxy",
+        "jsonData_nodeGraph",
+        "jsonData_spanBar"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "group",
+      "fields": ["jsonData_tracesToLogsV2", "jsonData_tracesToLogs"],
+      "description": "tracesToLogs is legacy; write tracesToLogsV2 instead."
+    }
+  ],
+  "instructions": [
+    {
+      "msg": "Supports one authentication method at a time, chosen via the virtual `authMethod` selector (not stored directly): `BasicAuth` (`basicAuth: true`, `basicAuthUser`, and `secureJsonData.basicAuthPassword`), `OAuthForward` (`jsonData.oauthPassThru: true`), or `NoAuth` (both false). Set only one of `basicAuth` or `oauthPassThru` to true. Note that the Zipkin backend currently does not forward OAuth headers, so `OAuthForward` has no effect at runtime; use `BasicAuth` or `NoAuth` with a custom `Authorization` HTTP header instead. Custom HTTP headers can be configured alongside any authentication method, but only set a custom `Authorization` header when `authMethod` is `NoAuth` (otherwise it conflicts with Basic authentication).",
+      "tags": ["llm", "auth"]
+    }
+  ]
+}
