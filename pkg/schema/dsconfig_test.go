@@ -44,6 +44,8 @@ func settingsExamples() *pluginschema.SettingsExamples {
 					Summary:     "Basic Zipkin instance without authentication",
 					Description: "Connects to a local Zipkin server with Node Graph and Span Bar duration enabled.",
 					Value: map[string]any{
+						"apiVersion": "datasource.grafana.app/v0alpha1",
+						"kind":       "DataSource",
 						"metadata": map[string]any{
 							"name": "zipkin-local",
 						},
@@ -66,6 +68,8 @@ func settingsExamples() *pluginschema.SettingsExamples {
 					Summary:     "Zipkin with HTTP Basic authentication and self-signed CA certificate",
 					Description: "Connects to a Zipkin server over HTTPS using Basic auth, a custom CA certificate, a 30-second timeout, and Trace to Logs linking.",
 					Value: map[string]any{
+						"apiVersion": "datasource.grafana.app/v0alpha1",
+						"kind":       "DataSource",
 						"metadata": map[string]any{
 							"name": "zipkin-prod",
 						},
@@ -99,6 +103,8 @@ func settingsExamples() *pluginschema.SettingsExamples {
 					Summary:     "Zipkin with mutual TLS (mTLS) client authentication",
 					Description: "Connects to a Zipkin server over HTTPS using TLS client certificate authentication and server name verification.",
 					Value: map[string]any{
+						"apiVersion": "datasource.grafana.app/v0alpha1",
+						"kind":       "DataSource",
 						"metadata": map[string]any{
 							"name": "zipkin-mtls",
 						},

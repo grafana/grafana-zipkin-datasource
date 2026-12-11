@@ -6,11 +6,12 @@
     ],
     "properties": {
       "access": {
-        "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and always routes requests through the Grafana server.",
+        "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and routes requests through the Grafana server.",
         "type": "string",
         "default": "proxy",
         "enum": [
-          "proxy"
+          "proxy",
+          "direct"
         ]
       },
       "basicAuth": {

@@ -8,11 +8,12 @@
       ],
       "properties": {
         "access": {
-          "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and always routes requests through the Grafana server.",
+          "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and routes requests through the Grafana server.",
           "type": "string",
           "default": "proxy",
           "enum": [
-            "proxy"
+            "proxy",
+            "direct"
           ]
         },
         "basicAuth": {
@@ -147,6 +148,8 @@
         "summary": "Zipkin with HTTP Basic authentication and self-signed CA certificate",
         "description": "Connects to a Zipkin server over HTTPS using Basic auth, a custom CA certificate, a 30-second timeout, and Trace to Logs linking.",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "zipkin-prod"
           },
@@ -178,6 +181,8 @@
         "summary": "Zipkin with mutual TLS (mTLS) client authentication",
         "description": "Connects to a Zipkin server over HTTPS using TLS client certificate authentication and server name verification.",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "zipkin-mtls"
           },
@@ -202,6 +207,8 @@
         "summary": "Basic Zipkin instance without authentication",
         "description": "Connects to a local Zipkin server with Node Graph and Span Bar duration enabled.",
         "value": {
+          "apiVersion": "datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
           "metadata": {
             "name": "zipkin-local"
           },

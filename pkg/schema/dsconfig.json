@@ -9,6 +9,9 @@
       "from": "plugin_sdk_settings",
       "exclude": ["plugin_sdk_settings.withCredentials", "plugin_sdk_settings.sigV4Auth"],
       "patch": {
+        "plugin_sdk_settings.access": {
+          "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and routes requests through the Grafana server."
+        },
         "plugin_sdk_settings.url": {
           "description": "Complete HTTP or HTTPS URL of the Zipkin server (for example `http://localhost:9411`). Must include the `http://` or `https://` scheme.",
           "placeholder": "http://localhost:9411"
@@ -26,16 +29,6 @@
     }
   ],
   "fields": [
-    {
-      "id": "plugin_sdk_settings.access",
-      "key": "access",
-      "label": "Access",
-      "description": "Server-only (`proxy`) access mode; Zipkin is a backend data source and always routes requests through the Grafana server.",
-      "valueType": "string",
-      "target": "root",
-      "defaultValue": "proxy",
-      "validations": [{ "type": "allowedValues", "values": ["proxy"] }]
-    },
     {
       "id": "virtual_authMethod",
       "key": "authMethod",
